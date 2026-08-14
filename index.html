@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indep Manager</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b0f0e;
+      color: white;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 450px;
+      margin: 70px auto;
+    }
+
+    .logo {
+      color: #35d69a;
+      font-size: 25px;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: #121817;
+      border: 1px solid #26302e;
+      border-radius: 20px;
+      padding: 25px;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    p {
+      color: #9aa6a3;
+    }
+
+    label {
+      display: block;
+      margin-top: 18px;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #303b38;
+      background: #0d1211;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #35d69a;
+      color: #07100d;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .secondary {
+      background: #202927;
+      color: white;
+    }
+
+    #message {
+      margin-top: 15px;
+      color: #9aa6a3;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .dashboard {
+      width: 92%;
+      max-width: 900px;
+      margin: 40px auto;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .box {
+      background: #121817;
+      border: 1px solid #26302e;
+      border-radius: 18px;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="auth" class="container">
+
+    <div class="logo">INDEP MANAGER</div>
+
+    <div class="card">
+
+      <h1 id="title">Bienvenue 👋</h1>
+
+      <p id="subtitle">
+        Gère tes clients et ton activité simplement.
+      </p>
+
+      <label>Email</label>
+      <input
+        id="email"
+        type="email"
+        placeholder="ton@email.com"
+      >
+
+      <label>Mot de passe</label>
+      <input
+        id="password"
+        type="password"
+        placeholder="••••••••"
+      >
+
+      <button id="mainButton">
+        Se connecter
+      </button>
+
+      <button id="switchButton" class="secondary">
+        Créer un compte
+      </button>
+
+      <div id="message"></div>
+
+    </div>
+  </div>
+
+
+  <div id="dashboard" class="dashboard hidden">
+
+    <div class="logo">INDEP MANAGER</div>
+
+    <h1>Ton espace 👋</h1>
+
+    <p id="userEmail"></p>
+
+    <button id="logoutButton">
+      Se déconnecter
+    </button>
+
+    <div class="grid">
+
+      <div class="box">
+        <h2>👥 Clients</h2>
+        <p>Gère tes clients.</p>
+      </div>
+
+      <div class="box">
+        <h2>✅ Tâches</h2>
+        <p>Organise ton travail.</p>
+      </div>
+
+      <div class="box">
+        <h2>📄 Factures</h2>
+        <p>Gère tes factures.</p>
+      </div>
+
+      <div class="box">
+        <h2>🤖 Assistant IA</h2>
+        <p>Ton assistant professionnel.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    /*
+      IMPORTANT :
+      Nous mettrons tes informations Supabase ici
+      à l'étape suivante.
+    */
+
+    const SUPABASE_URL = "TON_URL_SUPABASE";
+    const SUPABASE_KEY = "TA_CLE_PUBLIQUE";
+
+    const supabaseClient =
+      window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+      );
+
+
+    const auth = document.getElementById("auth");
+    const dashboard = document.getElementById("dashboard");
+
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+
+    const mainButton =
+      document.getElementById("mainButton");
+
+    const switchButton =
+      document.getElementById("switchButton");
+
+    const logoutButton =
+      document.getElementById("logoutButton");
+
+    const message =
+      document.getElementById("message");
+
+    const title =
+      document.getElementById("title");
+
+    const subtitle =
+      document.getElementById("subtitle");
+
+    const userEmail =
+      document.getElementById("userEmail");
+
+
+    let inscription = false;
+
+
+    switchButton.onclick = function() {
+
+      inscription = !inscription;
+
+      if (inscription) {
+
+        title.textContent =
+          "Créer ton compte 🚀";
+
+        subtitle.textContent =
+          "Crée ton compte gratuitement.";
+
+        mainButton.textContent =
+          "Créer mon compte";
+
+        switchButton.textContent =
+          "J'ai déjà un compte";
+
+      } else {
+
+        title.textContent =
+          "Bienvenue 👋";
+
+        subtitle.textContent =
+          "Gère tes clients et ton activité simplement.";
+
+        mainButton.textContent =
+          "Se connecter";
+
+        switchButton.textContent =
+          "Créer un compte";
+      }
+
+      message.textContent = "";
+    };
+
+
+    mainButton.onclick = async function() {
+
+      const userEmailValue =
+        email.value.trim();
+
+      const userPasswordValue =
+        password.value;
+
+      if (!userEmailValue ||
+          !userPasswordValue) {
+
+        message.textContent =
+          "Remplis ton email et ton mot de passe.";
+
+        return;
+      }
+
+
+      message.textContent =
+        "Chargement...";
+
+
+      if (inscription) {
+
+        const { data, error } =
+          await supabaseClient.auth.signUp({
+
+            email: userEmailValue,
+
+            password: userPasswordValue
+
+          });
+
+
+        if (error) {
+
+          message.textContent =
+            error.message;
+
+          return;
+        }
+
+
+        if (data.session) {
+
+          afficherDashboard(data.user);
+
+        } else {
+
+          message.textContent =
+            "Compte créé ! Vérifie ton email si une confirmation est demandée.";
+        }
+
+
+      } else {
+
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+
+            email: userEmailValue,
+
+            password: userPasswordValue
+
+          });
+
+
+        if (error) {
+
+          message.textContent =
+            error.message;
+
+          return;
+        }
+
+
+        afficherDashboard(data.user);
+      }
+
+    };
+
+
+    function afficherDashboard(user) {
+
+      auth.classList.add("hidden");
+
+      dashboard.classList.remove("hidden");
+
+      userEmail.textContent =
+        user.email;
+
+    }
+
+
+    logoutButton.onclick = async function() {
+
+      await supabaseClient.auth.signOut();
+
+      dashboard.classList.add("hidden");
+
+      auth.classList.remove("hidden");
+
+    };
+
+
+    supabaseClient.auth.getSession()
+      .then(function(result) {
+
+        const session =
+          result.data.session;
+
+        if (session) {
+
+          afficherDashboard(
+            session.user
+          );
+
+        }
+
+      });
+
+  </script>
+
+</body>
+</html>
